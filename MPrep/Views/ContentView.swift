@@ -36,18 +36,18 @@ struct ContentView: View {
     }
     
 //    Helper function, calculates average score taking in the section results array.
-    func averageScore(of results: [SectionResult]) -> Double {
+    func averageScore(of results: [SectionResult]) -> String {
         let scores = results.compactMap { $0.score }
         
         if scores.isEmpty {
-            return 0
+            return "0"
         }
         
         let total: Double = scores.reduce(0) { $0 + Double($1) }
         
         let average: Double = total / Double(scores.count)
         
-        return average
+        return average.formatted(.number.precision(.fractionLength(1)))
     }
     
     var body: some View {
@@ -60,15 +60,11 @@ struct ContentView: View {
             let sectionResults = generateSectionResults()
                         
 //            Loop through the section results and display the section name, label, score, strength, and average score.
+            Text("Section Details")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             ForEach(sectionResults, id: \.section){ item in
-                Text(item.section.rawValue)
-                if let sectionScore = item.score{
-                    Text("\(item.section.rawValue) score: \(sectionScore)")
-                } else{
-                    Text("No score registered for \(item.section.rawValue)")
-                }
-                let strength = item.strengthLabel()
-                Text("Strength: \(strength.displayText)")
+                SectionRow(sectionResult: item)
             }
             
             let average = averageScore(of: sectionResults)
